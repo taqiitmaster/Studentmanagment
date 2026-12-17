@@ -90,4 +90,6 @@ try {
         respond(['success' => false, 'message' => 'Roll No or Email already exists.'], 409);
     }
     respond(['success' => false, 'message' => 'Database error: ' . $e->getMessage()], 500);
+} catch (RuntimeException $e) {
+    respond(['success' => false, 'message' => $e->getMessage()], 500);
 }
