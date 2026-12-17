@@ -7,8 +7,8 @@ Default login:  username `admin`  password `admin123`
 
 ## Change the username / password on Vercel
 Settings -> Environment Variables -> add:
-- ADMIN_USERNAME = your username
-- ADMIN_PASSWORD = your password
+- ADMIN_USERNAME = taqi
+- ADMIN_PASSWORD = taqi123
 Then Deployments -> ... -> Redeploy.
 
 ## Files
