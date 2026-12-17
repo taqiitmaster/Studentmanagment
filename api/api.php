@@ -85,7 +85,8 @@ try {
             respond(['success' => false, 'message' => 'Unknown action.'], 400);
     }
 } catch (PDOException $e) {
-    if ($e->getCode() === '23000') {
+    // 23000 = MySQL duplicate key, 23505 = PostgreSQL unique violation
+    if (in_array($e->getCode(), ['23000', '23505'], true)) {
         respond(['success' => false, 'message' => 'Roll No or Email already exists.'], 409);
     }
     respond(['success' => false, 'message' => 'Database error: ' . $e->getMessage()], 500);

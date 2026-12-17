@@ -1,36 +1,45 @@
 <?php
-// Database settings come from Vercel Environment Variables:
-// DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, DB_SSL (true/false)
-// Falls back to XAMPP defaults so the same code still works on localhost.
+// On Vercel: uses the Neon (PostgreSQL) variables that Vercel adds automatically
+//            (PGHOST, PGUSER, PGPASSWORD, PGDATABASE  or  DATABASE_URL).
+// On XAMPP:  no such variables exist, so it connects to local MySQL (student_db).
 
 function getDB(): PDO
 {
     static $pdo = null;
-    if ($pdo === null) {
-        $host = getenv('DB_HOST') ?: 'localhost';
-        $port = getenv('DB_PORT') ?: '3306';
-        $name = getenv('DB_NAME') ?: 'student_db';
-        $user = getenv('DB_USER') ?: 'root';
-        $pass = getenv('DB_PASS') ?: '';
+    if ($pdo !== null) {
+        return $pdo;
+    }
 
-        $options = [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ];
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ];
 
-        // Cloud MySQL (Aiven, TiDB Cloud, etc.) requires an SSL connection
-        if (getenv('DB_SSL') === 'true') {
-            foreach (['/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem'] as $ca) {
-                if (file_exists($ca)) {
-                    $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
-                    break;
-                }
-            }
-        }
+    $host = getenv('PGHOST');
+    $user = getenv('PGUSER');
+    $pass = getenv('PGPASSWORD');
+    $name = getenv('PGDATABASE');
+    $port = getenv('PGPORT') ?: '5432';
 
-        $dsn = "mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4";
+    // Fall back to DATABASE_URL (postgresql://user:pass@host/db?sslmode=require)
+    if (!$host && ($url = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL'))) {
+        $p    = parse_url($url);
+        $host = $p['host'] ?? null;
+        $port = $p['port'] ?? '5432';
+        $user = urldecode($p['user'] ?? '');
+        $pass = urldecode($p['pass'] ?? '');
+        $name = ltrim($p['path'] ?? '', '/');
+    }
+
+    if ($host) {
+        // PostgreSQL (Neon on Vercel)
+        $dsn = "pgsql:host=$host;port=$port;dbname=$name;sslmode=require";
         $pdo = new PDO($dsn, $user, $pass, $options);
+    } else {
+        // MySQL (XAMPP on your computer)
+        $dsn = 'mysql:host=localhost;dbname=student_db;charset=utf8mb4';
+        $pdo = new PDO($dsn, 'root', '', $options);
     }
     return $pdo;
 }
