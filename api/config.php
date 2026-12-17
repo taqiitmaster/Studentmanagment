@@ -25,6 +25,15 @@ function envFind(array $env, array $suffixes): ?string
     return null;
 }
 
+// Neon needs the endpoint ID (first part of the host, e.g. ep-cool-name-123456).
+// Older libpq on Vercel can't send it automatically, so we pass it with the password.
+function neonPassword(string $host, string $pass): string
+{
+    if (strpos($host, 'neon.tech') === false || strpos($pass, 'endpoint=') === 0) return $pass;
+    $endpoint = preg_replace('/-pooler$/', '', explode('.', $host)[0]);
+    return "endpoint=$endpoint;$pass";
+}
+
 function getDB(): PDO
 {
     static $pdo = null;
@@ -45,7 +54,7 @@ function getDB(): PDO
         $port = $p['port'] ?? 5432;
         $name = ltrim($p['path'] ?? '', '/');
         $dsn  = "pgsql:host=$host;port=$port;dbname=$name;sslmode=require";
-        return $pdo = new PDO($dsn, urldecode($p['user'] ?? ''), urldecode($p['pass'] ?? ''), $options);
+        return $pdo = new PDO($dsn, urldecode($p['user'] ?? ''), neonPassword($host, urldecode($p['pass'] ?? '')), $options);
     }
 
     // 2) Separate variables: PGHOST, PGUSER, PGPASSWORD, PGDATABASE
@@ -56,7 +65,7 @@ function getDB(): PDO
         $user = envFind($env, ['PGUSER', 'POSTGRES_USER']);
         $pass = envFind($env, ['PGPASSWORD', 'POSTGRES_PASSWORD']);
         $dsn  = "pgsql:host=$host;port=$port;dbname=$name;sslmode=require";
-        return $pdo = new PDO($dsn, $user, $pass, $options);
+        return $pdo = new PDO($dsn, $user, neonPassword($host, (string)$pass), $options);
     }
 
     // On Vercel but no database variables found -> clear message instead of trying MySQL
