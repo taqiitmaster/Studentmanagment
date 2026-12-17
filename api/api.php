@@ -1,7 +1,14 @@
 <?php
 // REST-style JSON API for the students table: list, get, create, update, delete
 header('Content-Type: application/json; charset=utf-8');
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/auth.php';
+
+// Block the API for anyone who is not logged in
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Please log in.']);
+    exit;
+}
 
 const FIELDS = ['roll_no', 'first_name', 'last_name', 'email', 'phone',
                 'gender', 'date_of_birth', 'course', 'semester', 'city'];

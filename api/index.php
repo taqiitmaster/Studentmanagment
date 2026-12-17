@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/auth.php';
+requireLogin(); // only logged-in users can see this page
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +11,7 @@
 
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="icon" type="image/png" href="logo.php">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- DataTables (Bootstrap 5 theme) + Responsive -->
@@ -18,7 +23,11 @@
 <!-- Navbar -->
 <nav class="navbar navbar-dark bg-primary shadow-sm">
     <div class="container-fluid">
-        <span class="navbar-brand fw-semibold"><i class="bi bi-mortarboard-fill me-2"></i>Student Management System</span>
+        <span class="navbar-brand fw-semibold d-flex align-items-center">
+            <img src="logo.php" alt="Qarshi University logo" width="36" height="36" class="bg-white rounded-circle p-1 me-2">
+            Student Management System
+        </span>
+        <a href="logout.php" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
     </div>
 </nav>
 
@@ -179,6 +188,9 @@ $(function () {
     const deleteModal  = new bootstrap.Modal('#deleteModal');
     let deleteId = null;
 
+    // If the login has expired, go back to the login page
+    $(document).ajaxError((e, xhr) => { if (xhr.status === 401) location.href = 'login.php'; });
+
     // ---------- Escape text for safe HTML output ----------
     const esc = s => $('<div>').text(s ?? '').html();
 
@@ -192,7 +204,8 @@ $(function () {
 
     // ---------- READ: DataTable ----------
     const table = $('#studentsTable').DataTable({
-        ajax: { url: 'api.php?action=list', dataSrc: 'data' },
+        ajax: { url: 'api.php?action=list', dataSrc: 'data',
+                error: xhr => xhr.status === 401 ? location.href = 'login.php' : showAlert('danger', xhr.responseJSON?.message || 'Could not load students.') },
         responsive: true,
         order: [[0, 'desc']],
         pageLength: 10,

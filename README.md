@@ -1,16 +1,20 @@
-# Student Management System (PHP + Bootstrap 5 + jQuery DataTables)
+# Student Management System (with login)
 
-- On Vercel it uses a **Neon (PostgreSQL)** database -> run `database-postgres.sql`
-- On XAMPP it uses **MySQL** -> import `database.sql`
-`api/config.php` picks the right one automatically.
+Opening the site shows a login page first. After a correct username and password
+the students page opens. The Logout button is at the top right.
 
-## Deploy on Vercel with Neon
-1. Push this folder to GitHub and import it in Vercel (Framework Preset: Other).
-2. Vercel project -> Storage -> Create Database -> Neon -> Continue -> create -> Connect to this project
-   (leave the environment variable prefix empty / default).
-   Vercel adds PGHOST, PGUSER, PGPASSWORD, PGDATABASE, DATABASE_URL automatically.
-3. Open the Neon database -> "Open in Neon" -> SQL Editor -> paste `database-postgres.sql` -> Run.
-4. Deployments -> ... -> Redeploy.
+Default login:  username `admin`  password `admin123`
 
-## Run locally (XAMPP)
-Copy to htdocs, import database.sql in phpMyAdmin, open http://localhost/student-crud/api/index.php
+## Change the username / password on Vercel
+Settings -> Environment Variables -> add:
+- ADMIN_USERNAME = your username
+- ADMIN_PASSWORD = your password
+Then Deployments -> ... -> Redeploy.
+
+## Files
+- api/login.php  - login page (Bootstrap CSS only, with the university logo)
+- api/logout.php - logs out
+- api/auth.php   - checks the username/password and the login cookie
+- api/logo.php   - the university logo
+- api/index.php  - the students page (now requires login)
+- api/api.php    - the data API (now requires login)
