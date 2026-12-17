@@ -1,23 +1,46 @@
-# Student Management System (PHP + MySQL + Bootstrap 5 + jQuery DataTables)
+# Student Management System on Vercel
 
-## Files
-- `index.php`   – the page: DataTable, Add/Edit modal, Delete confirm (Bootstrap, jQuery, DataTables from CDN)
-- `api.php`     – JSON API: list, get, create, update, delete
-- `config.php`  – MySQL connection settings
-- `database.sql` – creates `student_db` and the `students` table with 5 sample rows
+PHP runs on Vercel through the community runtime `vercel-php` (see `vercel.json`).
+The database is an online MySQL service, because Vercel has no MySQL of its own.
 
-## 10 fields
-Roll No, First Name, Last Name, Email, Phone, Gender, Date of Birth, Course, Semester, City
+## 1. Create an online MySQL database
+Use a MySQL service (not PostgreSQL): Aiven for MySQL (free plan), TiDB Cloud Serverless, or Railway.
+Open its SQL console / query editor and run `database.sql`.
+If the service already created a database for you, delete the first two lines
+(`CREATE DATABASE ...` and `USE student_db;`) before running it.
 
-## How to run (XAMPP / WAMP)
-1. Copy the `student-crud` folder into `C:\xampp\htdocs\`
-2. Start **Apache** and **MySQL** in the XAMPP Control Panel
-3. Open http://localhost/phpmyadmin → **Import** → choose `database.sql` → Go
-4. If your MySQL user/password differ from `root` / empty, edit `config.php`
-5. Open http://localhost/student-crud/
+## 2. Push to GitHub
+    git init
+    git add .
+    git commit -m "Student CRUD on Vercel"
+    git branch -M main
+    git remote add origin https://github.com/YOUR-USERNAME/student-crud.git
+    git push -u origin main
 
-## Usage
-- **Add Student** button → modal → Save (row is inserted into MySQL)
-- Yellow pencil button → edit the row
-- Red trash button → confirm → delete the row
-- Search, sort and paging are handled by DataTables
+## 3. Import into Vercel
+vercel.com -> Add New -> Project -> import the repo -> Framework Preset: Other -> Deploy.
+
+## 4. Add Environment Variables
+Project -> Settings -> Environment Variables:
+
+| Name    | Value (from your MySQL provider) |
+|---------|----------------------------------|
+| DB_HOST | e.g. mysql-xxxx.aivencloud.com   |
+| DB_PORT | e.g. 12345                       |
+| DB_NAME | e.g. defaultdb                   |
+| DB_USER | e.g. avnadmin                    |
+| DB_PASS | your database password           |
+| DB_SSL  | true                             |
+
+Then Deployments -> ... -> Redeploy so the variables are picked up.
+
+## Or deploy with the Vercel CLI
+    npm i -g vercel
+    vercel login
+    vercel            # preview deploy
+    vercel env add DB_HOST    (repeat for each variable)
+    vercel --prod     # production deploy
+
+## Running locally (XAMPP) still works
+Copy the folder to htdocs and open http://localhost/student-crud/api/index.php
+(config.php falls back to root / no password / student_db).
